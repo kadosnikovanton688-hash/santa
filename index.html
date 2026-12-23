@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Тайный Санта</title>
+<style>
+  body { font-family: Arial, sans-serif; background: #1a2a4a; color: white;
+    display: flex; justify-content: center; align-items: center;
+    min-height: 100vh; margin: 0; padding: 20px; }
+  .box { background: #2a3f6a; padding: 30px; border-radius: 15px;
+    max-width: 400px; width: 100%; text-align: center; }
+  h1 { font-size: 24px; margin-bottom: 10px; }
+  input, textarea { width: 100%; padding: 12px; margin: 5px 0; border: none;
+    border-radius: 8px; font-size: 16px; box-sizing: border-box; font-family: inherit; }
+  button { width: 100%; padding: 14px; margin-top: 15px; border: none;
+    border-radius: 8px; background: #e63946; color: white; font-size: 16px;
+    font-weight: bold; cursor: pointer; }
+  button:disabled { opacity: 0.4; }
+  .result { background: #ffd700; color: #1a2a4a; padding: 20px;
+    border-radius: 10px; margin-top: 20px; font-size: 20px; font-weight: bold; }
+  .hidden { display: none; }
+  .tag { display: inline-block; background: #3a4f7a; padding: 5px 12px;
+    border-radius: 15px; margin: 3px; font-size: 14px; }
+  .wishlist-box { background: white; color: #1a2a4a; padding: 15px;
+    border-radius: 8px; margin-top: 10px; text-align: left; white-space: pre-wrap; }
+</style>
+</head>
+<body>
+
+<div class="box" id="step1">
+  <h1>🎅 Тайный Санта</h1>
+  <p>Введи своё имя, чтобы войти</p>
+  <input id="myName" placeholder="Твоё имя" maxlength="20">
+  <button onclick="join()">Войти</button>
+</div>
+
+<div class="box hidden" id="step2">
+  <h1>Ждём участников</h1>
+  <p>Вошли (<span id="count">0</span> из 4):</p>
+  <div id="players"></div>
+  <div style="margin-top:15px">
+    <p style="font-size:14px; text-align:left">Твой список желаний:</p>
+    <textarea id="wish" rows="3" placeholder="Что ты хочешь получить?"></textarea>
+    <button onclick="saveWish()">Сохранить</button>
+  </div>
+  <div id="hostBox" class="hidden">
+    <button onclick="draw()" id="drawBtn" disabled>Начать жеребьёвку</button>
+  </div>
+</div>
+
+<div class="box hidden" id="step3">
+  <h1>🎁 Твой получатель</h1>
+  <div class="result" id="recipient">—</div>
+  <p style="margin-top:20px">Его список желаний:</p>
+  <div class="wishlist-box" id="theirWish">Пока пусто</div>
+  <button onclick="copyLink()">Скопировать мою ссылку</button>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getDatabase, ref, get, update, onValue }
+  from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAnWsE7fpbFlHUjaUyqKKefKMGmkwaTFHM",
+  authDomain: "santa-game-1900c.firebaseapp.com",
+  databaseURL: "https://santa-game-1900c-default-rtdb.firebaseio.com",
+  projectId: "santa-game-1900c",
+  storageBucket: "santa-game-1900c.firebasestorage.app",
+  messagingSenderId: "343719279240",
+  appId: "1:343719279240:web:3cbaf9eb96fab84b1d7d3d",
+  measurementId: "G-606JLK9N9V"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+const GAME = "santa4";
+
+let token = new URLSearchParams(location.search).get("t");
+let myName = "";
+let isHost = false;
+
+function newToken() {
+  return Math.random().toString(36).slice(2) + Date.now().toString(36);
+}
+
+window.join = async function() {
+  const name = document.getElementById("myName").value.trim();
+  if (!name) return alert("Введи имя");
+  myName = name;
+  if (!token) token = newToken();
+  localStorage.setItem("santa_token", token);
+  localStorage.setItem("santa_name", myName);
+
+  const all = (await get(ref(db, `games/${GAME}/players`))).val() || {};
+  const occupied = Object.values(all).find(p => p.name === name && p.token !== token);
+  if (occupied) return alert("Это имя уже занято");
+  if (Object.keys(all).length === 0) isHost = true;
+  await update(ref(db, `games/${GAME}/players/${token}`), { name: myName, token: token });
+  
+  document.getElementById("step1").classList.add("hidden");
+  document.getElementById("step2").classList.remove("hidden");
+  if (isHost) document.getElementById("hostBox").classList.remove("hidden");
+  listen();
+};
+
+function listen() {
+  onValue(ref(db, `games/${GAME}/players`), (snap) => {
+    const all = snap.val() || {};
+    const list = Object.values(all);
+    document.getElementById("count").textContent = list.length;
+    document.getElementById("players").innerHTML = 
+      list.map(p => `<span class="tag">${p.name}</span>`).join("");
+    document.getElementById("drawBtn").disabled = list.length < 4;
+    if (all[token]?.recipient) showResult(all[token].recipient, all);
+  });
+}
+
+window.saveWish = async function() {
+  const w = document.getElementById("wish").value.trim();
+  await update(ref(db, `games/${GAME}/players/${token}`), { wish: w });
+  alert("Сохранено!");
+};
+
+window.draw = async function() {
+  const all = (await get(ref(db, `games/${GAME}/players`))).val() || {};
+  const tokens = Object.keys(all);
+  if (tokens.length !== 4) return alert("Нужно 4 участника");
+  let shuffled, ok = false;
+  while (!ok) {
+    shuffled = [...tokens].sort(() => Math.random() - 0.5);
+    ok = tokens.every((t, i) => t !== shuffled[i]);
+  }
+  const upd = {};
+  tokens.forEach((t, i) => {
+    upd[`games/${GAME}/players/${t}/recipient`] = all[shuffled[i]].name;
+  });
+  await update(ref(db), upd);
+};
+
+function showResult(recipientName, all) {
+  document.getElementById("step1").classList.add("hidden");
+  document.getElementById("step2").classList.add("hidden");
+  document.getElementById("step3").classList.remove("hidden");
+  document.getElementById("recipient").textContent = recipientName;
+  const them = Object.values(all).find(p => p.name === recipientName);
+  document.getElementById("theirWish").textContent = them?.wish || "Пока пусто";
+}
+
+window.copyLink = function() {
+  const url = location.origin + location.pathname + "?t=" + token;
+  navigator.clipboard.writeText(url).then(() => alert("Ссылка скопирована!"));
+};
+
+(async () => {
+  const savedToken = token || localStorage.getItem("santa_token");
+  const savedName = localStorage.getItem("santa_name");
+  if (savedToken && savedName) {
+    token = savedToken; myName = savedName;
+    const me = (await get(ref(db, `games/${GAME}/players/${token}`))).val();
+    if (me) {
+      const all = (await get(ref(db, `games/${GAME}/players`))).val() || {};
+      if (me.recipient) showResult(me.recipient, all);
+      else {
+        document.getElementById("step1").classList.add("hidden");
+        document.getElementById("step2").classList.remove("hidden");
+        listen();
+      }
+    }
+  }
+})();
+</script>
+</body>
+</html>
