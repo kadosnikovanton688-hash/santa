@@ -5,26 +5,169 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Тайный дрочун</title>
 <style>
-  body { font-family: Arial, sans-serif; background: #1a2a4a; color: white;
-    display: flex; justify-content: center; align-items: center;
-    min-height: 100vh; margin: 0; padding: 20px; }
-  .box { background: #2a3f6a; padding: 30px; border-radius: 15px;
-    max-width: 400px; width: 100%; text-align: center; }
-  h1 { font-size: 24px; margin-bottom: 10px; }
-  input, textarea { width: 100%; padding: 12px; margin: 5px 0; border: none;
-    border-radius: 8px; font-size: 16px; box-sizing: border-box; font-family: inherit; }
-  button { width: 100%; padding: 14px; margin-top: 15px; border: none;
-    border-radius: 8px; background: #e63946; color: white; font-size: 16px;
-    font-weight: bold; cursor: pointer; }
-  button:disabled { opacity: 0.4; }
-  .result { background: #ffd700; color: #1a2a4a; padding: 20px;
-    border-radius: 10px; margin-top: 20px; font-size: 20px; font-weight: bold; }
-  .hidden { display: none; }
-  .tag { display: inline-block; background: #3a4f7a; padding: 5px 12px;
-    border-radius: 15px; margin: 3px; font-size: 14px; }
-  .wishlist-box { background: white; color: #1a2a4a; padding: 15px;
-    border-radius: 8px; margin-top: 10px; text-align: left; white-space: pre-wrap; }
-  .hint { font-size: 12px; opacity: 0.6; margin-top: 8px; }
+* { box-sizing: border-box; }
+
+body {
+font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+background: radial-gradient(circle at top, #1e3a5f 0%, #0a1428 60%, #050a14 100%);
+color: #fff;
+display: flex;
+justify-content: center;
+align-items: center;
+min-height: 100vh;
+margin: 0;
+padding: 20px;
+overflow-x: hidden;
+position: relative;
+}
+
+/* Снежинки на фоне */
+body::before {
+content: "";
+position: fixed;
+inset: 0;
+background-image: 
+radial-gradient(2px 2px at 20% 30%, white, transparent),
+radial-gradient(2px 2px at 60% 70%, white, transparent),
+radial-gradient(1px 1px at 50% 50%, white, transparent),
+radial-gradient(1px 1px at 80% 10%, white, transparent),
+radial-gradient(2px 2px at 90% 60%, white, transparent),
+radial-gradient(1px 1px at 33% 80%, white, transparent),
+radial-gradient(2px 2px at 15% 60%, white, transparent);
+background-size: 200% 200%;
+opacity: 0.35;
+animation: snow 20s linear infinite;
+pointer-events: none;
+z-index: 0;
+}
+
+@keyframes snow {
+0% { background-position: 0 0; }
+100% { background-position: 100% 100%; }
+}
+
+.box {
+background: rgba(255, 255, 255, 0.07);
+backdrop-filter: blur(14px);
+-webkit-backdrop-filter: blur(14px);
+border: 1px solid rgba(255, 255, 255, 0.15);
+padding: 36px 30px;
+border-radius: 24px;
+max-width: 420px;
+width: 100%;
+text-align: center;
+box-shadow: 0 25px 70px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255,255,255,0.1);
+position: relative;
+z-index: 1;
+}
+
+h1 {
+font-size: 26px;
+margin-bottom: 12px;
+background: linear-gradient(90deg, #ffd700, #ff6b6b, #ffd700);
+background-size: 200% auto;
+-webkit-background-clip: text;
+background-clip: text;
+color: transparent;
+animation: shine 3s linear infinite;
+}
+
+@keyframes shine {
+to { background-position: 200% center; }
+}
+
+input, textarea {
+width: 100%;
+padding: 14px 16px;
+margin: 8px 0;
+border: 1px solid rgba(255,255,255,0.2);
+border-radius: 12px;
+font-size: 16px;
+background: rgba(255,255,255,0.1);
+color: #fff;
+font-family: inherit;
+outline: none;
+transition: border 0.2s, background 0.2s;
+}
+
+input::placeholder, textarea::placeholder {
+color: rgba(255,255,255,0.45);
+}
+
+input:focus, textarea:focus {
+border-color: #ffd700;
+background: rgba(255,255,255,0.15);
+}
+
+button {
+width: 100%;
+padding: 15px;
+margin-top: 14px;
+border: none;
+border-radius: 12px;
+background: linear-gradient(135deg, #ff512f, #dd2476);
+color: white;
+font-size: 16px;
+font-weight: 700;
+cursor: pointer;
+transition: transform 0.15s, box-shadow 0.15s;
+box-shadow: 0 8px 20px rgba(221, 36, 118, 0.35);
+}
+
+button:hover:not(:disabled) {
+transform: translateY(-2px);
+box-shadow: 0 12px 28px rgba(221, 36, 118, 0.55);
+}
+
+button:active:not(:disabled) {
+transform: translateY(0);
+}
+
+button:disabled {
+opacity: 0.4;
+cursor: not-allowed;
+box-shadow: none;
+}
+
+.result {
+background: linear-gradient(135deg, #ffd700, #ffb800);
+color: #1a1a1a;
+padding: 22px;
+border-radius: 14px;
+margin-top: 20px;
+font-size: 22px;
+font-weight: 800;
+box-shadow: 0 10px 30px rgba(255, 215, 0, 0.35);
+}
+
+.hidden { display: none !important; }
+
+.tag {
+display: inline-block;
+background: rgba(255,255,255,0.12);
+border: 1px solid rgba(255,255,255,0.2);
+padding: 6px 14px;
+border-radius: 20px;
+margin: 4px;
+font-size: 14px;
+}
+
+.wishlist-box {
+background: rgba(255,255,255,0.1);
+color: #fff;
+padding: 16px;
+border-radius: 12px;
+margin-top: 10px;
+text-align: left;
+white-space: pre-wrap;
+border: 1px solid rgba(255,255,255,0.15);
+}
+
+.hint {
+font-size: 12px;
+opacity: 0.55;
+margin-top: 10px;
+}
 </style>
 </head>
 <body>
