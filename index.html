@@ -31,7 +31,7 @@
 
 <div class="box" id="step1">
   <h1>🎅 Тайный Санта</h1>
-  <p>как твое имя герой(на хасана похуй)</p>
+  <p>как твое имя герой(хасан соси хуй)</p>
   <input id="myName" placeholder="хасан дрочит?" maxlength="20">
   <button onclick="join()">Войти</button>
 </div>
@@ -108,17 +108,17 @@ await update(ref(db, `games/${GAME}/players/${token}`), { name: myName, token: t
 };
 
 function listen() {
-  onValue(ref(db, `games/${GAME}/players`), (snap) => {
-    const all = snap.val() || {};
-    const list = Object.values(all);
-    document.getElementById("count").textContent = list.length;
-    document.getElementById("players").innerHTML = 
-      list.map(p => `<span class="tag">${p.name}</span>`).join("");
-    document.getElementById("drawBtn").disabled = list.length < 4;
-    if (all[token]?.recipient) showResult(all[token].recipient, all);
-  });
+onValue(ref(db, games/${GAME}/players), (snap) => {
+const all = snap.val() || {};
+const list = Object.values(all);
+document.getElementById("count").textContent = list.length;
+document.getElementById("players").innerHTML =
+list.map(p => <span class="tag">${p.name}</span>).join("");
+document.getElementById("drawBtn").disabled = list.length < 4;
+if (all[token]?.recipient) showResult(all[token].recipient, all);
+if (all[token]?.wish) document.getElementById("wish").value = all[token].wish;
+});
 }
-
 window.saveWish = async function() {
   const w = document.getElementById("wish").value.trim();
   await update(ref(db, `games/${GAME}/players/${token}`), { wish: w });
