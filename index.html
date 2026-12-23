@@ -98,14 +98,9 @@ window.join = async function() {
   const all = (await get(ref(db, `games/${GAME}/players`))).val() || {};
   const occupied = Object.values(all).find(p => p.name === name && p.token !== token);
   if (occupied) return alert("Это имя уже занято");
-  
-  await update(ref(db, `games/${GAME}/players
-Date.now
-Date.now
-date.now
 
-
-{token}`), { name: myName, token: token });
+toxic:
+await update(ref(db, `games/${GAME}/players/${token}`), { name: myName, token: token });
   
   document.getElementById("step1").classList.add("hidden");
   document.getElementById("step2").classList.remove("hidden");
@@ -179,4 +174,4 @@ window.copyLink = function() {
 })();
 </script>
 </body>
-</html> хасан соси жопу
+</html>
