@@ -42,11 +42,11 @@
   <div id="players"></div>
   <div style="margin-top:15px">
     <p style="font-size:14px; text-align:left">Твой список желаний:</p>
-    <textarea id="wish" rows="3" placeholder="Что ты хочешь получить?"></textarea>
+    <textarea id="wish" rows="3" placeholder="писать кровью"></textarea>
     <button onclick="saveWish()">Сохранить</button>
   </div>
   <div style="margin-top:20px">
-    <button onclick="draw()" id="drawBtn" disabled>Начать жеребьёвку 🎲</button>
+    <button onclick="draw()" id="drawBtn" disabled>Начать сношение 🎲</button>
     <p class="hint">Кнопка станет активной, когда хасан до дрочит пьяной обезьяне</p>
   </div>
 </div>
@@ -54,10 +54,10 @@
 <div class="box hidden" id="step3">
   <h1>🎁 Твой получатель</h1>
   <div class="result" id="recipient">—</div>
-  <p style="margin-top:20px">Его список желаний:</p>
+  <p style="margin-top:20px">Его хотелки:</p>
   <div class="wishlist-box" id="theirWish">Пока пусто</div>
   <button onclick="copyLink()">Скопировать мою ссылку</button>
-  <p class="hint">Сохрани эту ссылку — по ней ты вернёшься к результату</p>
+  <p class="hint">Сохрани эту ссылку — иначе проебешь подарок</p>
 </div>
 
 <script type="module">
@@ -89,7 +89,7 @@ function newToken() {
 
 window.join = async function() {
   const name = document.getElementById("myName").value.trim();
-  if (!name) return alert("Введи имя");
+  if (!name) return alert("имя мученика");
   myName = name;
   if (!token) token = newToken();
   localStorage.setItem("santa_token", token);
@@ -97,7 +97,7 @@ window.join = async function() {
 
   const all = (await get(ref(db, `games/${GAME}/players`))).val() || {};
   const occupied = Object.values(all).find(p => p.name === name && p.token !== token);
-  if (occupied) return alert("Это имя уже занято");
+  if (occupied) return alert("пиздить чужие имена нельзя");
 
 toxic:
 await update(ref(db, `games/${GAME}/players/${token}`), { name: myName, token: token });
