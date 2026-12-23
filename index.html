@@ -180,18 +180,20 @@ margin-top: 10px;
 </div>
 
 <div class="box hidden" id="step2">
-  <h1>Ждём Сперматозоидов</h1>
-  <p>дрочат (<span id="count">0</span> из 4):</p>
-  <div id="players"></div>
-  <div style="margin-top:15px">
-    <p style="font-size:14px; text-align:left">Твой список желаний:</p>
-    <textarea id="wish" rows="3" placeholder="писать кровью"></textarea>
-    <button onclick="saveWish()">Сохранить хасану анальную девственность</button>
-  </div>
-  <div style="margin-top:20px">
-    <button onclick="draw()" id="drawBtn" disabled>запустить рулетку 🎲</button>
-    <p class="hint">Кнопка станет активной, когда хасан до дрочит пьяной обезьяне</p>
-  </div>
+<h1>Ждём Сперматозойдов</h1>
+<p>дрочат (<span id="count">0</span> из 4):</p>
+<div id="players"></div>
+<div style="margin-top:15px">
+<p style="font-size:14px; text-align:left">Твой список желаний:</p>
+<div id="wishView" class="wishlist-box" style="margin-top:6px;">Пока пусто</div>
+<textarea id="wish" rows="3" placeholder="писать кровью" style="display:none;"></textarea>
+<button onclick="saveWish()" id="saveWishBtn" style="display:none;">Сохранить</button>
+<button onclick="editWish()" id="editWishBtn">✏️ Изменить список желаний</button>
+</div>
+<div style="margin-top:20px">
+<button onclick="draw()" id="drawBtn" disabled>запустить рулетку 🎲</button>
+<p class="hint">Кнопка станет активной, когда хасан подрочит пьяной обезьяне</p>
+</div>
 </div>
 
 <div class="box hidden" id="step3">
@@ -258,30 +260,57 @@ document.getElementById("count").textContent = list.length;
 document.getElementById("players").innerHTML =
 list.map(p => `<span class="tag">${p.name}</span>`).join("");
 document.getElementById("drawBtn").disabled = list.length < 4;
+
+
+const myWish = all[token]?.wish || "";
+document.getElementById("wishView").textContent = myWish || "Пока пусто";
+if (myWish) document.getElementById("wish").value = myWish;
+
 if (all[token]?.recipient) showResult(all[token].recipient, all);
-if (all[token]?.wish) document.getElementById("wish").value = all[token].wish;
 });
 }
+
+window.editWish = function() {
+document.getElementById("wishView").style.display = "none";
+document.getElementById("editWishBtn").style.display = "none";
+document.getElementById("wish").style.display = "block";
+document.getElementById("saveWishBtn").style.display = "block";
+document.getElementById("wish").focus();
+};
+
 window.saveWish = async function() {
-  const w = document.getElementById("wish").value.trim();
-  await update(ref(db, `games/${GAME}/players/${token}`), { wish: w });
-  alert("Сохранено!");
+const w = document.getElementById("wish").value.trim();
+await update(ref(db, `games/${GAME}/players/${token}`), { wish: w });
+document.getElementById("wishView").textContent = w || "Пока пусто";
+document.getElementById("wishView").style.display = "block";
+document.getElementById("wish").style.display = "none";
+document.getElementById("saveWishBtn").style.display = "none";
+document.getElementById("editWishBtn").style.display = "block";
+alert("Сохранено!");
 };
 
 window.draw = async function() {
-  const all = (await get(ref(db, `games/${GAME}/players`))).val() || {};
-  const tokens = Object.keys(all);
-  if (tokens.length !== 4) return alert("Нужно 4 участника");
-  let shuffled, ok = false;
-  while (!ok) {
-    shuffled = [...tokens].sort(() => Math.random() - 0.5);
-    ok = tokens.every((t, i) => t !== shuffled[i]);
-  }
-  const upd = {};
-  tokens.forEach((t, i) => {
-    upd[`games/${GAME}/players/${t}/recipient`] = all[shuffled[i]].name;
-  });
-  await update(ref(db), upd);
+if (!confirm("хорошо подумали? потом хуй что поменяешь!")) return;
+
+const all = (await get(ref(db, `games/${GAME}/players`))).val() || {};
+const tokens = Object.keys(all);
+if (tokens.length !== 4) return alert("Нужно 4 участника");
+
+if (Object.values(all).some(p => p.recipient)) {
+return alert("все епт уехали мы!");
+}
+
+let shuffled, ok = false;
+while (!ok) {
+shuffled = [...tokens].sort(() => Math.random() - 0.5);
+ok = tokens.every((t, i) => t !== shuffled[i]);
+}
+const upd = {};
+tokens.forEach((t, i) => {
+upd[`games/${GAME}/players/${t}/recipient`] = all[shuffled[i]].name;
+});
+await update(ref(db), upd);
+alert("Жеребьёвка завершена! 🎉");
 };
 
 function showResult(recipientName, all) {
