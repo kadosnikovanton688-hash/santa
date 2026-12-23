@@ -108,12 +108,12 @@ await update(ref(db, `games/${GAME}/players/${token}`), { name: myName, token: t
 };
 
 function listen() {
-onValue(ref(db, games/${GAME}/players), (snap) => {
+onValue(ref(db, `games/${GAME}/players`), (snap) => {
 const all = snap.val() || {};
 const list = Object.values(all);
 document.getElementById("count").textContent = list.length;
 document.getElementById("players").innerHTML =
-list.map(p => <span class="tag">${p.name}</span>).join("");
+list.map(p => `<span class="tag">${p.name}</span>`).join("");
 document.getElementById("drawBtn").disabled = list.length < 4;
 if (all[token]?.recipient) showResult(all[token].recipient, all);
 if (all[token]?.wish) document.getElementById("wish").value = all[token].wish;
